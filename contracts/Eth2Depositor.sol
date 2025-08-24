@@ -5,7 +5,7 @@ pragma solidity ^0.8.0;
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "../contracts/interfaces/IDepositContract.sol";
 
-contract XHashEth2Depositor is ReentrancyGuard {
+contract Eth2Depositor is ReentrancyGuard {
 
     /**
      * @dev Eth2 Deposit Contract address.
@@ -39,7 +39,7 @@ contract XHashEth2Depositor is ReentrancyGuard {
      * @dev This contract will not accept direct ETH transactions.
      */
     receive() external payable {
-        revert("XHashEth2Depositor: do not send ETH directly here");
+        revert("Eth2Depositor: do not send ETH directly here");
     }
 
     /**
@@ -61,26 +61,26 @@ contract XHashEth2Depositor is ReentrancyGuard {
 
         uint256 nodesAmount = pubkeys.length;
 
-        require(nodesAmount > 0 && nodesAmount <= 100, "XHashEth2Depositor: you can deposit only 1 to 100 nodes per transaction");
+        require(nodesAmount > 0 && nodesAmount <= 100, "Eth2Depositor: you can deposit only 1 to 100 nodes per transaction");
         require(
             withdrawal_credentials.length == nodesAmount &&
             signatures.length == nodesAmount &&
             deposit_data_roots.length == nodesAmount &&
             values.length == nodesAmount,
-            "XHashEth2Depositor: parameter length mismatch"
+            "Eth2Depositor: parameter length mismatch"
         );
 
         uint256 totalValue = 0;
         for (uint256 i = 0; i < nodesAmount; ++i) {
-            require(pubkeys[i].length == pubkeyLength, "XHashEth2Depositor: wrong pubkey");
-            require(withdrawal_credentials[i].length == credentialsLength, "XHashEth2Depositor: wrong withdrawal credentials");
-            require(signatures[i].length == signatureLength, "XHashEth2Depositor: wrong signatures");
-            require(values[i] >= nodesMinValue, "XHashEth2Depositor: deposit must be at least 32 ETH");
+            require(pubkeys[i].length == pubkeyLength, "Eth2Depositor: wrong pubkey");
+            require(withdrawal_credentials[i].length == credentialsLength, "Eth2Depositor: wrong withdrawal credentials");
+            require(signatures[i].length == signatureLength, "Eth2Depositor: wrong signatures");
+            require(values[i] >= nodesMinValue, "Eth2Depositor: deposit must be at least 32 ETH");
 
             totalValue += values[i];
         }
 
-        require(msg.value == totalValue, "XHashEth2Depositor: incorrect ETH amount");
+        require(msg.value == totalValue, "Eth2Depositor: incorrect ETH amount");
 
         for (uint256 i = 0; i < nodesAmount; ++i) {
             depositContract.deposit{value: values[i]}(
